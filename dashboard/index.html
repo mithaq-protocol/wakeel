@@ -1,92 +1,205 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>وكيلك Wakeel — لكل إنسان وكيل موثوق</title>
+<title>وكيلك Wakeel v2 — لكل إنسان وكيل موثوق</title>
 <style>
 :root{--bg:#0b1220;--card:#131c30;--ink:#eef2ff;--mut:#9fb0d0;--gold:#f5c451;--em:#2ecc9a;--red:#ff6b6b;--line:#24314f}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:28px 20px 8px;text-align:center}h1{margin:0;font-size:34px}h1 b{color:var(--gold)}
 .sub{color:var(--mut);margin-top:6px}.wrap{max-width:880px;margin:auto;padding:16px;display:grid;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
-.card h2{margin:0 0 12px;font-size:19px}.row{display:flex;gap:10px;flex-wrap:wrap}
-input,select{flex:1;min-width:140px;background:#0d1628;color:var(--ink);border:1px solid var(--line);
+.card h2{margin:0 0 12px;font-size:19px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{flex:1;min-width:130px;background:#0d1628;color:var(--ink);border:1px solid var(--line);
 border-radius:12px;padding:12px;font-size:15px}
-button{background:var(--gold);color:#1a1405;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input[type=checkbox]{flex:0;min-width:auto;width:20px;height:20px;accent-color:var(--gold)}
+button,a.btn{background:var(--gold);color:#1a1405;border:0;border-radius:999px;padding:12px 22px;
+font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:15px}
+button.ghost,a.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button.ok{background:var(--em)}button.no{background:var(--red);color:#fff}
 .pill{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:13px}
-.task{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.pill.allow{color:var(--em);border-color:var(--em)}.pill.review{color:var(--gold);border-color:var(--gold)}
+.pill.block{color:var(--red);border-color:var(--red)}
+.badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+.task,.agent{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.agent.active{border-color:var(--gold)}
 .mut{color:var(--mut);font-size:14px}.mono{font-family:monospace;direction:ltr;unicode-bidi:embed;font-size:12px;word-break:break-all}
 .score{font-size:40px;font-weight:800;color:var(--gold)}
+svg.chart{width:100%;height:auto;background:#0d1628;border:1px solid var(--line);border-radius:14px;margin-top:10px}
 </style></head><body>
-<header><h1>وكيلك <b>Wakeel</b></h1>
-<div class="sub">لكل إنسان وكيل ذكاء اصطناعي موثوق — بهوية وميثاق وإيصالات موقعة</div>
+<header><h1>وكيلك <b>Wakeel</b> <span class="pill">v2</span></h1>
+<div class="sub">لكل إنسان وكلاء ذكاء اصطناعي موثوقون — بهوية وميثاق وإيصالات موقعة</div>
 <div style="margin-top:10px"><span class="pill" id="state">…</span></div></header>
 <div class="wrap">
-<section class="card"><h2>١) جواز الوكيل Agent Passport</h2>
+
+<section class="card"><h2>١) وكلائي — جوازات متعددة لمالك واحد</h2>
 <div class="row"><input id="owner" placeholder="اسم المالك"><input id="agent" placeholder="اسم الوكيل">
 <input id="caps" placeholder="القدرات: بحث، شراء، حجز"></div>
-<div class="row" style="margin-top:10px"><button onclick="passport()">إنشاء الجواز</button></div>
+<div class="row" style="margin-top:10px"><button onclick="passport()">إنشاء وكيل جديد</button>
+<button class="ghost" onclick="loadAgents()">عرض كل وكلائي</button></div>
+<div id="agents"></div>
 <div id="passportOut" class="mut" style="margin-top:10px"></div></section>
 
-<section class="card"><h2>٢) التفويض المحدود Bounded Mandate</h2>
+<section class="card"><h2>٢) التفويض المحدود Bounded Mandate <span class="mut" id="mandateFor"></span></h2>
 <div class="row"><input id="cap" type="number" placeholder="سقف الميزانية">
 <input id="cats" placeholder="الفئات المسموحة: تسوق، سفر">
 <input id="days" type="number" value="30" placeholder="الأيام">
 <input id="thr" type="number" placeholder="حد موافقة المالك"></div>
-<div class="row" style="margin-top:10px"><button onclick="mandate()">توقيع التفويض</button></div>
+<div class="row" style="margin-top:10px"><button onclick="mandate()">توقيع تفويض للوكيل المختار</button>
+<button class="ghost" onclick="mandateHistory()">سجل التفويضات</button></div>
 <div id="mandateOut" class="mut" style="margin-top:10px"></div></section>
 
-<section class="card"><h2>٣) صندوق المهام — الوكيل يقترح وأنت تقرر</h2>
+<section class="card"><h2>٣) قائمة الموافقات Approval Queue <span class="badge" id="queueBadge" hidden>0</span></h2>
+<div class="mut">مهام كل وكلائك بانتظار قرارك — الأقدم أولاً.</div>
+<div class="row" style="margin-top:10px">
+<label class="mut"><input type="checkbox" id="selAll" onchange="toggleAll(this)"> تحديد الكل</label>
+<button class="ok" onclick="bulk(true)">موافقة على المحدد</button>
+<button class="no" onclick="bulk(false)">رفض المحدد</button>
+<button class="ghost" onclick="loadQueue()">تحديث</button></div>
+<div id="queue"></div></section>
+
+<section class="card"><h2>٤) اقتراح مهمة وسجل المهام</h2>
 <div class="row"><input id="title" placeholder="المهمة: احجز تذكرة…">
 <input id="cat" placeholder="الفئة"><input id="amt" type="number" placeholder="المبلغ">
 <input id="party" placeholder="الطرف المقابل"></div>
-<div class="row" style="margin-top:10px"><button onclick="propose()">اقتراح مهمة (فحص ميثاق)</button>
-<button class="ghost" onclick="loadTasks()">تحديث الصندوق</button></div>
+<div class="row" style="margin-top:10px"><button onclick="propose()">اقتراح مهمة (فحص ميثاق)</button></div>
+<h3 style="margin:18px 0 8px">تصفية السجل</h3>
+<div class="row">
+<select id="fStatus"><option value="">كل الحالات</option>
+<option value="pending_approval">بانتظار الموافقة</option><option value="approved">موافق عليها</option>
+<option value="rejected">مرفوضة</option><option value="blocked">محظورة</option></select>
+<input id="fCat" placeholder="فئة"><input id="fQ" placeholder="بحث: عنوان أو طرف">
+<input id="fMin" type="number" placeholder="مبلغ من"><input id="fMax" type="number" placeholder="مبلغ إلى">
+<select id="fSort"><option value="created_desc">الأحدث</option><option value="created_asc">الأقدم</option>
+<option value="amount_desc">المبلغ: الأعلى</option><option value="amount_asc">المبلغ: الأقل</option></select>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="loadTasks()">تطبيق التصفية</button>
+<button class="ghost" onclick="clearFilters()">مسح</button>
+<span class="mut" id="taskCount"></span></div>
 <div id="tasks"></div></section>
 
-<section class="card"><h2>٤) درجة الثقة والإيصالات</h2>
-<div class="row"><button onclick="trust()">عرض الثقة والإيصالات</button>
-<button class="ghost" onclick="ask()">اسأل عقل جبّار</button>
-<input id="q" placeholder="سؤال لوكيلك…"></div>
-<div id="trustOut" style="margin-top:10px"></div></section>
-<p class="mut" style="text-align:center">يبدأ فارغاً بصدق — لا مستخدمين ولا مال وهمي. المبالغ حدود تفويض حتى توصيل دفع حقيقي.</p>
+<section class="card"><h2>٥) درجة الثقة والإيصالات</h2>
+<div class="row"><button onclick="trust()">عرض الثقة والرسم</button>
+<a class="btn ghost" id="expCsv" href="#">تصدير إيصالات CSV</a>
+<a class="btn ghost" id="expJson" href="#">تصدير JSON</a></div>
+<div id="trustOut" style="margin-top:10px"></div>
+<div class="row" style="margin-top:14px"><input id="q" placeholder="سؤال لوكيلك…">
+<button class="ghost" onclick="ask()">اسأل عقل جبّار</button></div>
+<div id="askOut" style="margin-top:10px"></div></section>
+<p class="mut" style="text-align:center">يبدأ فارغاً بصدق — لا مستخدمين ولا مال وهمي. المبالغ حدود تفويض حتى توصيل دفع حقيقي، ورسم الثقة لا يظهر إلا من إيصالات حقيقية.</p>
 </div>
 <script>
-let PID=localStorage.getItem('wakeel_pid')||'';
+let PID=localStorage.getItem('wakeel_pid')||'', OWNER=localStorage.getItem('wakeel_owner')||'';
 const $=id=>document.getElementById(id);
 async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:{'Content-Type':'application/json'},
 body:b?JSON.stringify(b):undefined});return r.json()}
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+const STATUS={pending_approval:'بانتظار الموافقة',approved:'موافق عليها',rejected:'مرفوضة',blocked:'محظورة'};
+function waitFmt(s){return s<60?`${s} ث`:s<3600?`${Math.floor(s/60)} د`:`${Math.floor(s/3600)} س`}
 async function state(){const s=await api('/api/state');
-$('state').textContent=`جوازات ${s.passports} · مهام ${s.tasks} · إيصالات ${s.receipts} · العقل: ${s.brain}`}
+$('state').textContent=`v${s.version} · مالكون ${s.owners} · وكلاء ${s.passports} · مهام ${s.tasks} · بانتظار الموافقة ${s.pending_approval} · إيصالات ${s.receipts} · العقل: ${s.brain}`}
+
+function setAgent(pid,owner,name){PID=pid;OWNER=owner;
+localStorage.setItem('wakeel_pid',PID);localStorage.setItem('wakeel_owner',OWNER);
+$('owner').value=owner;$('mandateFor').textContent=name?`— للوكيل: ${name}`:'';
+$('expCsv').href=`/api/receipts/export?format=csv&passport_id=${encodeURIComponent(PID)}`;
+$('expJson').href=`/api/receipts/export?format=json&passport_id=${encodeURIComponent(PID)}`;
+refresh()}
+function refresh(){state();loadQueue();loadTasks();if(OWNER)loadAgents(false)}
 async function passport(){const d=await api('/api/passport','POST',{owner:$('owner').value,
 agent_name:$('agent').value,capabilities:$('caps').value.split(/[،,]/)});
-PID=d.id;localStorage.setItem('wakeel_pid',PID);
+if(d.error){$('passportOut').textContent=d.error;return}
 $('passportOut').replaceChildren(el('div',`الجواز: ${d.agent_name} لصالح ${d.owner}`),
-el('div',d.passport_hash,'mono'));state()}
+el('div',d.passport_hash,'mono'));setAgent(d.id,d.owner,d.agent_name)}
+async function loadAgents(announce=true){const owner=$('owner').value||OWNER;if(!owner)return;
+const d=await api('/api/agents?owner='+encodeURIComponent(owner));
+const box=$('agents');box.replaceChildren();
+if(!d.agents_total){box.append(el('div','لا وكلاء لهذا المالك بعد — أنشئ أول وكيل أعلاه.','mut'));return}
+d.agents.forEach(a=>{const c=el('div','','agent'+(a.id===PID?' active':''));
+c.append(el('b',a.agent_name),
+el('div',`قدرات: ${a.capabilities.join('، ')||'—'} · ثقة: ${a.trust.score===null?'لا دليل بعد':a.trust.score} · بانتظار الموافقة: ${a.pending_approval} · إيصالات: ${a.receipts}`,'mut'),
+el('div',a.mandate?`تفويض فعال: سقف ${a.mandate.budget_cap} · فئات ${a.mandate.categories.join('، ')}${a.mandate.expired?' · منتهٍ':''} (إجمالي التفويضات ${a.mandates_total})`:'لا تفويض بعد','mut'));
+const b=el('button',a.id===PID?'الوكيل المختار':'اختيار هذا الوكيل','ghost');
+b.style.marginTop='8px';b.onclick=()=>setAgent(a.id,a.owner,a.agent_name);c.append(b);box.append(c)});
+if(announce)state()}
+
 async function mandate(){const d=await api('/api/mandate','POST',{passport_id:PID,
 budget_cap:+$('cap').value,categories:$('cats').value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),
 deadline_days:+$('days').value||30,approval_threshold:+$('thr').value||0});
-$('mandateOut').textContent=`تفويض موقع: سقف ${d.budget_cap} · فئات ${d.categories.join('، ')} · ينتهي ${new Date(d.deadline*1000).toLocaleDateString('ar')}`}
-async function propose(){await api('/api/tasks','POST',{passport_id:PID,title:$('title').value,
-category:$('cat').value,amount:+$('amt').value||0,counterparty:$('party').value});loadTasks();state()}
-async function loadTasks(){const ts=await api('/api/tasks?passport_id='+PID);
-const box=$('tasks');box.replaceChildren();
-ts.forEach(t=>{const d=el('div','','task');
-d.append(el('b',t.title),el('div',`الفئة ${t.category} · المبلغ ${t.amount} · الحالة ${t.status}`,'mut'),
-el('div',`فحص ميثاق: ${t.risk.decision} (${t.risk.risk_score}) ${t.risk.reasons.join('؛ ')}`,'mut'));
+$('mandateOut').textContent=d.error||`تفويض موقع: سقف ${d.budget_cap} · فئات ${d.categories.join('، ')} · ينتهي ${new Date(d.deadline*1000).toLocaleDateString('ar')}`;
+refresh()}
+async function mandateHistory(){const ms=await api('/api/mandates?passport_id='+encodeURIComponent(PID));
+const out=$('mandateOut');out.replaceChildren(el('div',`تفويضات هذا الوكيل: ${ms.length} (الأحدث هو الفعال)`));
+ms.forEach((m,i)=>out.append(el('div',
+`${i===0?'● فعال':'○ سابق'} · سقف ${m.budget_cap} · حد موافقة ${m.approval_threshold} · فئات ${m.categories.join('، ')} · ينتهي ${new Date(m.deadline*1000).toLocaleDateString('ar')}${m.expired?' (منتهٍ)':''}`)))}
+
+function taskCard(t,queue){const d=el('div','','task');const head=el('div','','row');
+if(queue){const cb=document.createElement('input');cb.type='checkbox';
+cb.className='qsel';cb.value=t.id;head.append(cb)}
+head.append(el('b',t.title),el('span',t.risk.decision+` (${t.risk.risk_score})`,'pill '+t.risk.decision));
+d.append(head,el('div',
+`الوكيل ${t.agent_name||''} · الفئة ${t.category} · المبلغ ${t.amount} · الطرف ${t.counterparty||'—'} · الحالة ${STATUS[t.status]||t.status}`+
+(queue?` · ينتظر منذ ${waitFmt(t.waiting_seconds)}${t.over_threshold?' · فوق حد الموافقة':''}`:''),'mut'));
+if(t.risk.reasons.length)d.append(el('div','فحص ميثاق: '+t.risk.reasons.join('؛ '),'mut'));
 if(t.status==='pending_approval'){const r=el('div','','row');r.style.marginTop='8px';
 const ok=el('button','موافقة','ok');ok.onclick=()=>decide(t.id,true);
 const no=el('button','رفض','no');no.onclick=()=>decide(t.id,false);r.append(ok,no);d.append(r)}
-box.append(d)})}
+return d}
+async function loadQueue(){const qs=OWNER?('owner='+encodeURIComponent(OWNER)):('passport_id='+encodeURIComponent(PID));
+const d=await api('/api/approvals?'+qs);const box=$('queue');box.replaceChildren();
+$('queueBadge').hidden=!d.pending;$('queueBadge').textContent=d.pending;
+if(!d.pending){box.append(el('div','القائمة فارغة — لا شيء بانتظار قرارك.','mut'));return}
+d.queue.forEach(t=>box.append(taskCard(t,true)))}
+function toggleAll(cb){document.querySelectorAll('.qsel').forEach(x=>x.checked=cb.checked)}
+async function bulk(approve){const ids=[...document.querySelectorAll('.qsel:checked')].map(x=>x.value);
+if(!ids.length)return;await api('/api/tasks/decide-bulk','POST',{task_ids:ids,approve});
+$('selAll').checked=false;refresh();trust()}
 async function decide(id,approve){await api('/api/tasks/decide','POST',{task_id:id,approve});
-loadTasks();trust();state()}
-async function trust(){const d=await api('/api/trust?passport_id='+PID);
+refresh();trust()}
+
+async function propose(){const d=await api('/api/tasks','POST',{passport_id:PID,title:$('title').value,
+category:$('cat').value,amount:+$('amt').value||0,counterparty:$('party').value});
+if(d.error)alert(d.error);refresh()}
+function clearFilters(){['fStatus','fCat','fQ','fMin','fMax'].forEach(i=>$(i).value='');
+$('fSort').value='created_desc';loadTasks()}
+async function loadTasks(){const p=new URLSearchParams({passport_id:PID,sort:$('fSort').value});
+[['status',$('fStatus').value],['category',$('fCat').value],['q',$('fQ').value],
+['min_amount',$('fMin').value],['max_amount',$('fMax').value]]
+.forEach(([k,v])=>{if(v)p.set(k,v)});
+const ts=await api('/api/tasks?'+p);const box=$('tasks');box.replaceChildren();
+$('taskCount').textContent=`${ts.length} مهمة`;
+if(!ts.length)box.append(el('div','لا مهام مطابقة — السجل فارغ أو التصفية ضيقة.','mut'));
+ts.forEach(t=>box.append(taskCard(t,false)))}
+
+function chart(points){const NS='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 600 210');
+svg.setAttribute('class','chart');svg.setAttribute('dir','ltr');
+const X=i=>points.length===1?300:50+i*(520/(points.length-1)), Y=s=>185-s*1.6;
+[0,50,100].forEach(v=>{const l=document.createElementNS(NS,'line');
+l.setAttribute('x1',45);l.setAttribute('x2',580);l.setAttribute('y1',Y(v));l.setAttribute('y2',Y(v));
+l.setAttribute('stroke','#24314f');svg.append(l);
+const t=document.createElementNS(NS,'text');t.setAttribute('x',8);t.setAttribute('y',Y(v)+4);
+t.setAttribute('fill','#9fb0d0');t.setAttribute('font-size','12');t.textContent=v;svg.append(t)});
+if(points.length>1){const pl=document.createElementNS(NS,'polyline');
+pl.setAttribute('points',points.map((p,i)=>`${X(i)},${Y(p.score)}`).join(' '));
+pl.setAttribute('fill','none');pl.setAttribute('stroke','#f5c451');pl.setAttribute('stroke-width','3');
+svg.append(pl)}
+points.forEach((p,i)=>{const c=document.createElementNS(NS,'circle');
+c.setAttribute('cx',X(i));c.setAttribute('cy',Y(p.score));c.setAttribute('r','5');
+c.setAttribute('fill',p.outcome==='completed'?'#2ecc9a':'#ff6b6b');
+const ti=document.createElementNS(NS,'title');
+ti.textContent=`${new Date(p.ts*1000).toLocaleString('ar')} · ${p.outcome} · الثقة ${p.score} (أدلة ${p.evidence})`;
+c.append(ti);svg.append(c)});
+return svg}
+async function trust(){if(!PID)return;const d=await api('/api/trust?passport_id='+encodeURIComponent(PID));
 const out=$('trustOut');out.replaceChildren(
 el('div',d.trust.score===null?'—':String(d.trust.score),'score'),
-el('div',d.trust.note||`أدلة: ${d.trust.evidence} · سلسلة الإيصالات سليمة: ${d.chain.valid}`,'mut'));
+el('div',d.trust.note||`أدلة: ${d.trust.evidence} · مكتملة ${d.trust.completed} · فاشلة/متنازع ${d.trust.failed_or_disputed} · سلسلة الإيصالات سليمة: ${d.chain.valid}`,'mut'));
+if(d.history.points.length)out.append(chart(d.history.points));
+else out.append(el('div',d.history.note,'mut'));
 d.receipts.forEach(r=>out.append(el('div',`${r.outcome} · ${r.amount} · ${r.receipt_hash}`,'mono')))}
 async function ask(){const d=await api('/api/ask','POST',{prompt:$('q').value});
-$('trustOut').replaceChildren(el('div',d.response))}
-state();if(PID)loadTasks();
+$('askOut').replaceChildren(el('div',d.response))}
+if(OWNER)$('owner').value=OWNER;
+if(PID){$('expCsv').href=`/api/receipts/export?format=csv&passport_id=${encodeURIComponent(PID)}`;
+$('expJson').href=`/api/receipts/export?format=json&passport_id=${encodeURIComponent(PID)}`}
+state();loadQueue();if(PID)loadTasks();if(OWNER)loadAgents(false);
 </script></body></html>

@@ -1,2 +1,2 @@
-"""Wakeel وكيلك — every human gets a trusted AI agent with identity + mandate."""
-__version__ = "0.1.0"
+"""Wakeel وكيلك — every human gets trusted AI agents with identity + mandate."""
+__version__ = "2.0.0"
