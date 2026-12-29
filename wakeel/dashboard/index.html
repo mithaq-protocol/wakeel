@@ -1,0 +1,92 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وكيلك Wakeel — لكل إنسان وكيل موثوق</title>
+<style>
+:root{--bg:#0b1220;--card:#131c30;--ink:#eef2ff;--mut:#9fb0d0;--gold:#f5c451;--em:#2ecc9a;--red:#ff6b6b;--line:#24314f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 20px 8px;text-align:center}h1{margin:0;font-size:34px}h1 b{color:var(--gold)}
+.sub{color:var(--mut);margin-top:6px}.wrap{max-width:880px;margin:auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h2{margin:0 0 12px;font-size:19px}.row{display:flex;gap:10px;flex-wrap:wrap}
+input,select{flex:1;min-width:140px;background:#0d1628;color:var(--ink);border:1px solid var(--line);
+border-radius:12px;padding:12px;font-size:15px}
+button{background:var(--gold);color:#1a1405;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ok{background:var(--em)}button.no{background:var(--red);color:#fff}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:13px}
+.task{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.mut{color:var(--mut);font-size:14px}.mono{font-family:monospace;direction:ltr;unicode-bidi:embed;font-size:12px;word-break:break-all}
+.score{font-size:40px;font-weight:800;color:var(--gold)}
+</style></head><body>
+<header><h1>وكيلك <b>Wakeel</b></h1>
+<div class="sub">لكل إنسان وكيل ذكاء اصطناعي موثوق — بهوية وميثاق وإيصالات موقعة</div>
+<div style="margin-top:10px"><span class="pill" id="state">…</span></div></header>
+<div class="wrap">
+<section class="card"><h2>١) جواز الوكيل Agent Passport</h2>
+<div class="row"><input id="owner" placeholder="اسم المالك"><input id="agent" placeholder="اسم الوكيل">
+<input id="caps" placeholder="القدرات: بحث، شراء، حجز"></div>
+<div class="row" style="margin-top:10px"><button onclick="passport()">إنشاء الجواز</button></div>
+<div id="passportOut" class="mut" style="margin-top:10px"></div></section>
+
+<section class="card"><h2>٢) التفويض المحدود Bounded Mandate</h2>
+<div class="row"><input id="cap" type="number" placeholder="سقف الميزانية">
+<input id="cats" placeholder="الفئات المسموحة: تسوق، سفر">
+<input id="days" type="number" value="30" placeholder="الأيام">
+<input id="thr" type="number" placeholder="حد موافقة المالك"></div>
+<div class="row" style="margin-top:10px"><button onclick="mandate()">توقيع التفويض</button></div>
+<div id="mandateOut" class="mut" style="margin-top:10px"></div></section>
+
+<section class="card"><h2>٣) صندوق المهام — الوكيل يقترح وأنت تقرر</h2>
+<div class="row"><input id="title" placeholder="المهمة: احجز تذكرة…">
+<input id="cat" placeholder="الفئة"><input id="amt" type="number" placeholder="المبلغ">
+<input id="party" placeholder="الطرف المقابل"></div>
+<div class="row" style="margin-top:10px"><button onclick="propose()">اقتراح مهمة (فحص ميثاق)</button>
+<button class="ghost" onclick="loadTasks()">تحديث الصندوق</button></div>
+<div id="tasks"></div></section>
+
+<section class="card"><h2>٤) درجة الثقة والإيصالات</h2>
+<div class="row"><button onclick="trust()">عرض الثقة والإيصالات</button>
+<button class="ghost" onclick="ask()">اسأل عقل جبّار</button>
+<input id="q" placeholder="سؤال لوكيلك…"></div>
+<div id="trustOut" style="margin-top:10px"></div></section>
+<p class="mut" style="text-align:center">يبدأ فارغاً بصدق — لا مستخدمين ولا مال وهمي. المبالغ حدود تفويض حتى توصيل دفع حقيقي.</p>
+</div>
+<script>
+let PID=localStorage.getItem('wakeel_pid')||'';
+const $=id=>document.getElementById(id);
+async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:{'Content-Type':'application/json'},
+body:b?JSON.stringify(b):undefined});return r.json()}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+async function state(){const s=await api('/api/state');
+$('state').textContent=`جوازات ${s.passports} · مهام ${s.tasks} · إيصالات ${s.receipts} · العقل: ${s.brain}`}
+async function passport(){const d=await api('/api/passport','POST',{owner:$('owner').value,
+agent_name:$('agent').value,capabilities:$('caps').value.split(/[،,]/)});
+PID=d.id;localStorage.setItem('wakeel_pid',PID);
+$('passportOut').replaceChildren(el('div',`الجواز: ${d.agent_name} لصالح ${d.owner}`),
+el('div',d.passport_hash,'mono'));state()}
+async function mandate(){const d=await api('/api/mandate','POST',{passport_id:PID,
+budget_cap:+$('cap').value,categories:$('cats').value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),
+deadline_days:+$('days').value||30,approval_threshold:+$('thr').value||0});
+$('mandateOut').textContent=`تفويض موقع: سقف ${d.budget_cap} · فئات ${d.categories.join('، ')} · ينتهي ${new Date(d.deadline*1000).toLocaleDateString('ar')}`}
+async function propose(){await api('/api/tasks','POST',{passport_id:PID,title:$('title').value,
+category:$('cat').value,amount:+$('amt').value||0,counterparty:$('party').value});loadTasks();state()}
+async function loadTasks(){const ts=await api('/api/tasks?passport_id='+PID);
+const box=$('tasks');box.replaceChildren();
+ts.forEach(t=>{const d=el('div','','task');
+d.append(el('b',t.title),el('div',`الفئة ${t.category} · المبلغ ${t.amount} · الحالة ${t.status}`,'mut'),
+el('div',`فحص ميثاق: ${t.risk.decision} (${t.risk.risk_score}) ${t.risk.reasons.join('؛ ')}`,'mut'));
+if(t.status==='pending_approval'){const r=el('div','','row');r.style.marginTop='8px';
+const ok=el('button','موافقة','ok');ok.onclick=()=>decide(t.id,true);
+const no=el('button','رفض','no');no.onclick=()=>decide(t.id,false);r.append(ok,no);d.append(r)}
+box.append(d)})}
+async function decide(id,approve){await api('/api/tasks/decide','POST',{task_id:id,approve});
+loadTasks();trust();state()}
+async function trust(){const d=await api('/api/trust?passport_id='+PID);
+const out=$('trustOut');out.replaceChildren(
+el('div',d.trust.score===null?'—':String(d.trust.score),'score'),
+el('div',d.trust.note||`أدلة: ${d.trust.evidence} · سلسلة الإيصالات سليمة: ${d.chain.valid}`,'mut'));
+d.receipts.forEach(r=>out.append(el('div',`${r.outcome} · ${r.amount} · ${r.receipt_hash}`,'mono')))}
+async function ask(){const d=await api('/api/ask','POST',{prompt:$('q').value});
+$('trustOut').replaceChildren(el('div',d.response))}
+state();if(PID)loadTasks();
+</script></body></html>
