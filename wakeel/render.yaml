@@ -1,7 +1,0 @@
-services:
-  - type: web
-    name: wakeel
-    runtime: python
-    plan: free
-    buildCommand: echo ok
-    startCommand: python3 -m wakeel.server --port $PORT
